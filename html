@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Universal AI Moderator</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:white;font-family:Arial,sans-serif}
+header{padding:20px;background:#151d32;display:flex;justify-content:space-between;align-items:center}
+header h2{color:#64e5b0;margin:0}
+main{padding:20px;max-width:1000px;margin:auto}
+.card{background:#172139;padding:18px;border-radius:14px;margin:15px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:#202e49;padding:16px;border-radius:12px}
+.stat h2{color:#64e5b0}
+input,textarea,button{width:100%;padding:12px;margin:7px 0;border-radius:8px;border:1px solid #40506c;font-size:15px}
+input,textarea{background:#10192b;color:white}
+button{background:#19b981;color:#061b15;font-weight:bold;border:0;cursor:pointer}
+button.danger{background:#e35c66;color:white}
+.product{border-bottom:1px solid #40506c;padding:12px 0}
+.product img{width:65px;height:65px;object-fit:cover;border-radius:8px;vertical-align:middle}
+.price{color:#64e5b0}
+@media(max-width:600px){.stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h2>Universal AI Moderator</h2>
+<span>Shop Dashboard</span>
+</header>
+
+<main>
+<h1>Dashboard</h1>
+<p>Manage your shop with AI assistance.</p>
+
+<div class="stats">
+<div class="stat">Products<h2 id="totalProducts">0</h2></div>
+<div class="stat">Orders<h2 id="totalOrders">0</h2></div>
+<div class="stat">Sales<h2 id="totalSales">৳0</h2></div>
+</div>
+
+<div class="card">
+<h2>Add Product</h2>
+<input id="name" placeholder="Product name">
+<input id="price" type="number" placeholder="Price (৳)">
+<input id="stock" type="number" placeholder="Stock">
+<input id="photo" placeholder="Product image URL">
+<textarea id="description" placeholder="Product description"></textarea>
+<button onclick="addProduct()">Add Product</button>
+</div>
+
+<div class="card">
+<h2>Product Catalogue</h2>
+<div id="products"></div>
+</div>
+
+<div class="card">
+<h2>AI Reply Demo</h2>
+<input id="question" placeholder="Customer question">
+<button onclick="reply()">Generate Reply</button>
+<p id="answer"></p>
+</div>
+
+<div class="card">
+<h2>Subscription Plans</h2>
+<p>1 Month — ৳500</p>
+<p>2 Months — ৳900</p>
+<p>1 Year — ৳5,000</p>
+<p>Manual payment information: bKash 01770278264</p>
+<p>Payment verification must be confirmed by the owner.</p>
+</div>
+
+<div class="card">
+<h2>Integrations</h2>
+<p>Facebook Messenger: Not connected</p>
+<p>WhatsApp Business: Not connected</p>
+<p>Instagram: Not connected</p>
+<p>Website Chat: Not connected</p>
+<p>Real integrations require API credentials and backend setup.</p>
+</div>
+</main>
+
+<script>
+let products=JSON.parse(localStorage.getItem("uam_products")||"[]");
+let orders=JSON.parse(localStorage.getItem("uam_orders")||"[]");
+
+function save(){
+localStorage.setItem("uam_products",JSON.stringify(products));
+localStorage.setItem("uam_orders",JSON.stringify(orders));
+render();
+}
+
+function addProduct(){
+let name=document.getElementById("name").value.trim();
+let price=Number(document.getElementById("price").value);
+let stock=Number(document.getElementById("stock").value);
+let photo=document.getElementById("photo").value.trim();
+let description=document.getElementById("description").value.trim();
+
+if(!name||price<0||!Number.isFinite(price)||stock<0||!Number.isInteger(stock)){
+alert("Enter valid product information");
+return;
+}
+
+products.push({name,price,stock,photo,description});
+save();
+document.querySelectorAll(".card input,.card textarea").forEach(x=>x.value="");
+}
+
+function deleteProduct(i){
+products.splice(i,1);
+save();
+}
+
+function render(){
+document.getElementById("totalProducts").textContent=products.length;
+document.getElementById("totalOrders").textContent=orders.length;
+document.getElementById("totalSales").textContent="৳"+orders.reduce((s,o)=>s+o.price,0);
+
+document.getElementById("products").innerHTML=products.map((p,i)=>`
+<div class="product">
+${p.photo?`<img src="${p.photo}" alt="">`:""}
+<strong>${escapeHTML(p.name)}</strong>
+<p class="price">৳${p.price}</p>
+<p>Stock: ${p.stock}</p>
+<p>${escapeHTML(p.description)}</p>
+<button class="danger" onclick="deleteProduct(${i})">Delete</button>
+</div>`).join("")||"No products added yet.";
+}
+
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function reply(){
+let q=document.getElementById("question").value.toLowerCase();
+let found=products.find(p=>q.includes(p.name.toLowerCase()));
+let answer=found
+?`${found.name} এর দাম ৳${found.price}। স্টক আছে ${found.stock} টি।`
+:"আপনার পণ্য সম্পর্কে বিস্তারিত জানতে দোকানের মালিকের সঙ্গে যোগাযোগ করুন।";
+document.getElementById("answer").textContent=answer;
+}
+
+render();
+</script>
+</body>
+</html>
